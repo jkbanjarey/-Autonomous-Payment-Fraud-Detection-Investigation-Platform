@@ -1,0 +1,41 @@
+risk_policy:
+  version: "1.0.0"
+  description: "Deterministic payment fraud recommendation policy (simulation only)."
+  note: "DECLINE represents a simulated recommendation, never a real payment action."
+  approve:
+    max_probability: 0.25
+  review:
+    min_probability: 0.25
+    max_probability: 0.72
+  decline:
+    min_probability: 0.72
+    require_policy_check: true
+    require_human_approval: true
+  rules:
+    - id: "RULE-HIGH-AMOUNT-ESCALATION"
+      description: "Escalate APPROVED transactions above 2500.0 to REVIEW when probability >= 0.12."
+      enabled: true
+      min_amount: 2500.0
+      min_probability: 0.12
+      override_action: "REVIEW"
+      priority: "HIGH"
+    - id: "RULE-VELOCITY-BURST"
+      description: "Escalate transactions with >= 5 prior transactions in 5 minutes and probability >= 0.15."
+      enabled: true
+      min_tx_count_5m: 5
+      min_probability: 0.15
+      override_action: "REVIEW"
+      priority: "HIGH"
+    - id: "RULE-PRIOR-FRAUD-FLAG"
+      description: "Force REVIEW if entity has >= 1 prior confirmed fraud event before current timestamp."
+      enabled: true
+      min_prior_confirmed_fraud: 1
+      min_probability: 0.05
+      override_action: "REVIEW"
+      priority: "CRITICAL"
+    - id: "RULE-LOW-MODEL-CONFIDENCE-SAFEGUARD"
+      description: "Ensure all DECLINE recommendations require human approval before case closure."
+      enabled: true
+      always_require_human_approval_for:
+        - "DECLINE"
+        - "REVIEW"

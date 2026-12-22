@@ -1,0 +1,59 @@
+model:
+  experiment_name: "sentinelpay-fraud-detection"
+  random_state: 42
+  dataset:
+    default_source: "synthetic_ieee_cis_sim"
+    ieee_cis_dir: "data/raw/ieee-cis"
+    processed_dir: "data/processed"
+    synthetic_rows: 12000
+    synthetic_fraud_rate: 0.038
+  split:
+    train_ratio: 0.55
+    val_ratio: 0.10
+    calibration_ratio: 0.05
+    test_ratio: 0.30
+  cost_matrix:
+    false_positive_cost: 12.0
+    false_negative_cost: 180.0
+  features:
+    target_column: "isFraud"
+    time_column: "TransactionDT"
+    id_column: "TransactionID"
+    entity_column: "card1"
+    velocity_windows_seconds:
+      - 300
+      - 3600
+      - 86400
+  candidates:
+    logistic_regression:
+      C: 0.5
+      max_iter: 500
+      class_weight: "balanced"
+    xgboost:
+      n_estimators: 220
+      max_depth: 5
+      learning_rate: 0.06
+      subsample: 0.85
+      colsample_bytree: 0.85
+      min_child_weight: 3
+      eval_metric: "aucpr"
+    lightgbm:
+      n_estimators: 220
+      max_depth: 6
+      learning_rate: 0.06
+      num_leaves: 31
+      subsample: 0.85
+      colsample_bytree: 0.85
+  calibration:
+    method: "sigmoid"
+  promotion_gates:
+    min_labeled_samples: 200
+    min_fraud_positives: 10
+    min_pr_auc: 0.45
+    min_recall: 0.65
+    max_fpr: 0.08
+    max_p95_latency_ms: 150.0
+    max_brier_score: 0.08
+    require_cost_improvement_or_parity: true
+    cost_tolerance_ratio: 1.05
+    require_human_approval: true
