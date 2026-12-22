@@ -39,6 +39,8 @@ artifacts/reports/
 mlruns/
 mlartifacts/
 *.db
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 *.parquet
